@@ -1,0 +1,61 @@
+DROP TABLE IF EXISTS FeePayments;
+
+CREATE TABLE FeePayments (
+    payment_id INT PRIMARY KEY,
+    student_name VARCHAR(100) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL CHECK (amount > 0),
+    payment_date DATE NOT NULL
+);
+
+START TRANSACTION;
+
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (1, 'Ashish', 5000.00, '2024-06-01');
+
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (2, 'Smaran', 4500.00, '2024-06-02');
+
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (3, 'Vaibhav', 5500.00, '2024-06-03');
+
+COMMIT;
+
+-- =======================================
+-- Part B: Demonstrate ROLLBACK on Failure
+-- =======================================
+START TRANSACTION;
+
+-- First insert is valid
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (4, 'Kiran', 6000.00, '2024-06-04');
+
+-- Second insert fails (duplicate ID = 1, amount negative)
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (1, 'Ashish', -2000.00, '2024-06-05');
+
+-- Transaction will fail here; rollback needed
+ROLLBACK;
+
+-- ✅ After rollback, only first 3 records remain (no Kiran).
+
+-- =======================================
+-- Part C: Partial Failure with Rollback
+-- =======================================
+START TRANSACTION;
+
+-- Valid insert
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (5, 'Ravi', 4000.00, '2024-06-06');
+
+-- Invalid insert (NULL student_name not allowed)
+INSERT INTO FeePayments (payment_id, student_name, amount, payment_date)
+VALUES (6, NULL, 3500.00, '2024-06-07');
+
+-- Transaction fails, rollback all
+ROLLBACK;
+
+-- ✅ After rollback, Ravi is not inserted.
+-- =======================================
+-- Part D: Verify ACID Properties
+-- =======================================
+SELECT * FROM FeePayments;
