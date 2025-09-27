@@ -1,0 +1,36 @@
+-- Already created table and data
+CREATE TABLE StudentEnrollments (
+    student_id INT PRIMARY KEY,
+    student_name VARCHAR(100),
+    course_id VARCHAR(10),
+    enrollment_date DATE
+);
+
+INSERT INTO StudentEnrollments VALUES
+(1, 'Ashish', 'CSE101', '2024-06-01');
+-- Start transaction with REPEATABLE READ isolation
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Read snapshot (old version)
+SELECT enrollment_date 
+FROM StudentEnrollments 
+WHERE student_id = 1;
+-- Output: 2024-06-01
+-- Start transaction (default READ COMMITTED or REPEATABLE READ)
+BEGIN;
+
+-- Update same row
+UPDATE StudentEnrollments
+SET enrollment_date = '2024-07-10'
+WHERE student_id = 1;
+
+COMMIT;
+-- Still sees old snapshot during transaction
+SELECT enrollment_date 
+FROM StudentEnrollments 
+WHERE student_id = 1;
+-- Output: 2024-06-01
+
+COMMIT;
+SELECT enrollment_date FROM StudentEnrollments WHERE student_id = 1;
+-- Output: 2024-07-10
